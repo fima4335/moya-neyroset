@@ -1,101 +1,77 @@
 # 🤖 Моя нейросеть (Moya Neyroset)
 
-**Мульти-модельный AI-агент**, который объединяет несколько **бесплатных** LLM в одного умного агента.
+**Мульти-модельный AI-агент**, который работает **в России без VPN**.
 
-### Поддерживаемые бесплатные провайдеры
+### Провайдеры (приоритет — работают без VPN в РФ)
 
-| Провайдер       | Модели                          | Как получить ключ |
-|-----------------|----------------------------------|---------------------|
-| **Groq**        | Llama 3.3 70B, Mixtral, Gemma2   | [console.groq.com](https://console.groq.com) |
-| **OpenRouter**  | Много бесплатных моделей              | [openrouter.ai](https://openrouter.ai) |
-| **HuggingFace** | Тысячи моделей                     | [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens) |
-| **Google Gemini** | Gemini 1.5 Flash / 2.0 Flash   | [aistudio.google.com](https://aistudio.google.com) |
+| Провайдер          | Модели                        | Без VPN в РФ | Как получить ключ |
+|-------------------|-------------------------------|---------------|---------------------|
+| **DeepSeek**      | DeepSeek-V3, DeepSeek-R1      | ✅ Да          | [platform.deepseek.com](https://platform.deepseek.com) |
+| **Hugging Face**  | Llama, Qwen, Mistral, Gemma   | ✅ Да          | [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens) |
+| OpenRouter        | много моделей                   | ❌ Нет         | нужен VPN |
+| Groq              | Llama, Mixtral                | ❌ Нет         | нужен VPN |
+| Google Gemini     | Gemini Flash                  | ❌ Нет         | нужен VPN |
 
-Можно использовать **один** ключ или **несколько** одновременно — агент сам выберет доступную модель.
+**Рекомендация:** начни с **DeepSeek** — он сейчас один из лучших и стабильно работает из России.
 
 ---
 
-## Быстрый старт
+## Быстрый старт (через Git Bash / терминал)
 
-### 1. Клонируй репозиторий
 ```bash
+# 1. Клонируем
 git clone https://github.com/fima4335/moya-neyroset.git
 cd moya-neyroset
-```
 
-### 2. Установи зависимости
-```bash
+# 2. Устанавливаем зависимости
 pip install -r requirements.txt
-```
 
-### 3. Настрой API-ключи
-Скопируй файл примера и добавь свои ключи:
-```bash
+# 3. Создаём .env
 cp .env.example .env
 ```
 
-Открой `.env` и вставь хотя бы **один** ключ:
+Открой файл `.env` и вставь **хотя бы один** ключ:
+
 ```env
-GROQ_API_KEY=gsk_...
-OPENROUTER_API_KEY=sk-or-...
+DEEPSEEK_API_KEY=sk-...
 HF_TOKEN=hf_...
-GEMINI_API_KEY=AIza...
 ```
 
-### 4. Запуск
+### Запуск
+
 ```bash
-# Простой чат в терминале
+# Терминальный чат
 python main.py
 
-# Или веб-интерфейс (Gradio)
+# Или веб-интерфейс
 python web_ui.py
 ```
 
 ---
 
-## Возможности агента
+## Как получить ключи (без VPN)
 
-- Автоматический выбор лучшей доступной модели
-- Режим "ансамбль" — опрос нескольких моделей и синтез ответа
-- Поддержка системного промпта и памяти диалога
-- Лёгкая замена моделей
-- Веб-интерфейс на Gradio
+### 1. DeepSeek (рекомендуется)
+1. Зайди на [platform.deepseek.com](https://platform.deepseek.com)
+2. Зарегистрируйся (можно через Google/почту)
+3. Перейди в API Keys → Create API Key
+4. Скопируй ключ и вставь в `.env`
 
----
-
-## Структура проекта
-
-```
-moya-neyroset/
-├── main.py              # CLI-агент
-├── web_ui.py            # Веб-интерфейс
-├── agent/
-│   ├── __init__.py
-│   ├── core.py          # Логика агента
-│   ├── providers.py     # Провайдеры LLM
-│   └── config.py        # Настройки
-├── .env.example
-├── requirements.txt
-└── README.md
-```
+### 2. Hugging Face
+1. [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens)
+2. Create new token (права Read достаточно)
+3. Вставь в `.env` как `HF_TOKEN`
 
 ---
 
-## Пример использования в коде
+## Команды в чате
 
-```python
-from agent import MultiAgent
-
-agent = MultiAgent()
-
-# Обычный запрос
-print(agent.chat("Привет! Кто ты?"))
-
-# Ансамбль из нескольких моделей
-print(agent.ensemble("Объясни квантовую запутанность простыми словами"))
-```
+- `/reset` — очистить историю
+- `/info` — показать текущий провайдер
+- `/ensemble <вопрос>` — спросить несколько моделей и сделать синтез
+- `/provider deepseek` или `/provider huggingface`
+- `/exit` — выход
 
 ---
 
-Сделано с ❤️ для сообщества.  
-Если нравится — поставь ⭐ на репозиторий!
+Сделано для работы **без VPN из России**.

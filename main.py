@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Моя нейросеть — CLI-агент
+Моя нейросеть — CLI-агент (работает в РФ без VPN)
 Запуск: python main.py
 """
 
@@ -16,20 +16,26 @@ console = Console()
 def main():
     console.print(Panel.fit(
         "[bold cyan]🤖  Моя нейросеть[/bold cyan]\n"
-        "[dim]Мульти-модельный AI-агент на бесплатных LLM[/dim]",
+        "[dim]Мульти-модельный AI-агент · работает в РФ без VPN[/dim]",
         border_style="cyan"
     ))
 
     available = get_available_providers()
+    rf = get_available_providers(only_rf=True)
+
     if not available:
         console.print("[bold red]Ошибка:[/] Не найдено ни одного API-ключа!")
-        console.print("Создай файл [cyan].env[/] на основе [cyan].env.example[/] и добавь хотя бы один ключ.")
+        console.print("Создай файл [cyan].env[/] на основе [cyan].env.example[/]")
+        console.print("Рекомендуется: [green]DeepSeek[/] → https://platform.deepseek.com")
         return
 
     agent = MultiAgent()
-    console.print(f"[green]✓[/] Загружено. Доступные провайдеры: [bold]{', '.join(available)}[/]")
+    console.print(f"[green]✓[/] Загружено")
+    console.print(f"[dim]Доступные: {', '.join(available)}[/]")
+    if rf:
+        console.print(f"[green]Без VPN:[/] {', '.join(rf)}")
     console.print(f"[dim]Текущий: {agent.provider.name} / {agent.provider.default_model}[/]\n")
-    console.print("[dim]Команды: /reset, /info, /ensemble <вопрос>, /provider <имя>, /exit[/]\n")
+    console.print("[dim]Команды: /reset  /info  /ensemble <вопрос>  /provider <имя>  /exit[/]\n")
 
     while True:
         try:

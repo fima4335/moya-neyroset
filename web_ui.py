@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Веб-интерфейс для "Моя нейросеть"
+Веб-интерфейс "Моя нейросеть"
 Запуск: python web_ui.py
 """
 
@@ -40,7 +40,7 @@ with gr.Blocks(title="Моя нейросеть", theme=gr.themes.Soft()) as dem
     gr.Markdown(
         """
         # 🤖 Моя нейросеть
-        **Мульти-модельный AI-агент** на бесплатных LLM (Groq + OpenRouter + HuggingFace + Gemini)
+        **Мульти-модельный AI-агент** · работает **в России без VPN**
         """
     )
 
@@ -63,7 +63,6 @@ with gr.Blocks(title="Моя нейросеть", theme=gr.themes.Soft()) as dem
     with gr.Row():
         clear_btn = gr.Button("🗑️ Очистить чат")
 
-    # Events
     send_btn.click(respond, [msg, chatbot, ensemble_check], [chatbot]).then(
         lambda: "", None, [msg]
     )
@@ -76,19 +75,21 @@ with gr.Blocks(title="Моя нейросеть", theme=gr.themes.Soft()) as dem
     gr.Markdown(
         """
         ---
-        ### Как получить бесплатные ключи:
-        1. **Groq** — [console.groq.com](https://console.groq.com) (самый быстрый)
-        2. **OpenRouter** — [openrouter.ai](https://openrouter.ai)
-        3. **Google Gemini** — [aistudio.google.com](https://aistudio.google.com)
-        4. **HuggingFace** — [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens)
+        ### Как получить ключи без VPN:
+        1. **DeepSeek** (рекомендуется) — [platform.deepseek.com](https://platform.deepseek.com)
+        2. **Hugging Face** — [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens)
         """
     )
 
 if __name__ == "__main__":
     available = get_available_providers()
+    rf = get_available_providers(only_rf=True)
     if not available:
         print("⚠️  Не найдено API-ключей! Создай .env из .env.example")
+        print("Рекомендуется DeepSeek: https://platform.deepseek.com")
     else:
-        print(f"✓ Доступные провайдеры: {', '.join(available)}")
+        print(f"✓ Доступные: {', '.join(available)}")
+        if rf:
+            print(f"✓ Без VPN: {', '.join(rf)}")
 
     demo.launch(share=False)

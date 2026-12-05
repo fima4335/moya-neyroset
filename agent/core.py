@@ -1,12 +1,12 @@
 from typing import List, Dict, Optional
 from .providers import create_provider, get_available_providers, LLMProvider
-from .config import SYSTEM_PROMPT, DEFAULT_PROVIDER
+from .config import SYSTEM_PROMPT
 
 
 class MultiAgent:
     """
     Мульти-модельный AI-агент.
-    Умеет работать с несколькими бесплатными LLM одновременно.
+    Приоритет — провайдеры, которые работают в РФ без VPN.
     """
 
     def __init__(self, provider: str = "auto", system_prompt: str = SYSTEM_PROMPT):
@@ -32,26 +32,23 @@ class MultiAgent:
         messages = self._build_messages(message)
         response = self.provider.chat(messages, model=model)
 
-        # Сохраняем историю
         self.history.append({"role": "user", "content": message})
         self.history.append({"role": "assistant", "content": response})
 
-        # Ограничиваем историю (последние 20 сообщений)
         if len(self.history) > 20:
             self.history = self.history[-20:]
 
         return response
 
     def ensemble(self, message: str, providers: Optional[List[str]] = None) -> str:
-        """
-        Запрашивает несколько моделей и делает синтез ответов.
-        Очень полезно для сложных вопросов.
-        """
+        """Запрашивает несколько моделей и делает синтез"""
         available = get_available_providers()
         if providers:
             targets = [p for p in providers if p in available]
         else:
-            targets = available[:3]  # максимум 3 модели
+            # Берём только RF-провайдеров если есть
+            rf = get_available_providers(only_rf=True)
+            targets = rf[:3] if rf else available[:3]
 
         if not targets:
             return self.chat(message)
@@ -66,7 +63,6 @@ class MultiAgent:
             except Exception as e:
                 answers.append(f"**{name.upper()}**: ошибка — {e}")
 
-        # Синтез
         synthesis_prompt = (
             "Ниже приведены ответы разных моделей на вопрос пользователя.\n"
             "Сделай лучший синтезированный ответ, взяв самое точное и полезное из каждого.\n\n"
@@ -87,19 +83,21 @@ class MultiAgent:
         return final
 
     def reset(self):
-        """Очистить историю диалога"""
         self.history = []
 
     def switch_provider(self, name: str):
-        """Переключиться на другого провайдера"""
         self.provider_name = name
-        self._provider = None  # пересоздастся при следующем вызове
+        self._provider = None
 
     def info(self) -> str:
         available = get_available_providers()
+        rf = get_available_providers(only_rf=True)
         current = self.provider.name
+        rf_mark = " (без VPN)" if self.provider.works_in_rf else " (нужен VPN)"
+
         return (
-            f"Текущий провайдер: {current}\n"
+            f"Текущий провайдер: {current}{rf_mark}\n"
+            f"Модель: {self.provider.default_model}\n"
             f"Доступные: {', '.join(available) if available else 'нет'}\n"
-            f"Модель: {self.provider.default_model}"
+            f"Из них без VPN: {', '.join(rf) if rf else 'нет'}"
         )
